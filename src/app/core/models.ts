@@ -162,3 +162,36 @@ export interface UserQuery {
   page?: number;
   pageSize?: number;
 }
+
+export interface TicketTypeStats {
+  ticketTypeId: string;
+  name: string;
+  price: number;
+  capacity: number;
+  sold: number;
+  reserved: number;
+  revenue: number;
+  fillRate: number;
+}
+
+export interface DailySales {
+  date: string;
+  orders: number;
+  tickets: number;
+  revenue: number;
+}
+
+export interface EventStats {
+  eventId: string;
+  capacity: number;
+  ticketsSold: number;
+  ticketsReserved: number;
+  ticketsRemaining: number;
+  fillRate: number;
+  revenue: number;
+  refundedAmount: number;
+  checkedIn: number;
+  checkInRate: number;
+  byTicketType: TicketTypeStats[];
+  salesByDay: DailySales[];
+}

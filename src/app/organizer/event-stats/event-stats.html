@@ -1,0 +1,148 @@
+<main class="page">
+  <a [routerLink]="['/organizer/events', eventId]" class="back">← Gérer l'événement</a>
+
+  @if (loading()) {
+    <p>Chargement…</p>
+  } @else if (error() && !stats()) {
+    <p class="alert error" role="alert">{{ error() }}</p>
+  } @else if (stats(); as s) {
+    <div class="bar">
+      <div>
+        <h1>Statistiques</h1>
+        @if (event(); as e) {
+          <p class="meta">{{ e.title }}</p>
+        }
+      </div>
+      <div class="actions">
+        @if (event(); as e) {
+          <span class="chip" [class]="e.status">{{ labels[e.status] }}</span>
+        }
+        <button type="button" class="btn" (click)="refresh()" [disabled]="refreshing()">
+          {{ refreshing() ? 'Actualisation…' : 'Actualiser' }}
+        </button>
+      </div>
+    </div>
+
+    @if (updatedAt(); as time) {
+      <p class="meta">Données au {{ time.toLocaleTimeString('fr-FR') }}</p>
+    }
+    @if (error(); as message) {
+      <p class="alert error" role="alert">{{ message }}</p>
+    }
+
+    <section class="kpis">
+      <div class="kpi">
+        <span class="label">Billets vendus</span>
+        <strong>{{ s.ticketsSold }} / {{ s.capacity }}</strong>
+        <span class="sub">{{ s.fillRate | percent: '1.0-1' }} de remplissage</span>
+      </div>
+      <div class="kpi">
+        <span class="label">Revenus</span>
+        <strong>{{ s.revenue | currency: currency : 'symbol' : '1.2-2' }}</strong>
+        <span class="sub">Remboursé : {{ s.refundedAmount | currency: currency : 'symbol' : '1.2-2' }}</span>
+      </div>
+      <div class="kpi">
+        <span class="label">Entrées contrôlées</span>
+        <strong>{{ s.checkedIn }} / {{ s.ticketsSold }}</strong>
+        <span class="sub">{{ s.checkInRate | percent: '1.0-1' }} des billets vendus</span>
+      </div>
+      <div class="kpi">
+        <span class="label">Réservations en cours</span>
+        <strong>{{ s.ticketsReserved }}</strong>
+        <span class="sub">en attente de paiement</span>
+      </div>
+    </section>
+
+    @if (s.byTicketType.length === 0) {
+      <p class="meta">Aucun type de billet n'est défini pour cet événement.</p>
+    } @else {
+      <section class="card">
+        <h2>Remplissage par type de billet</h2>
+        <ul class="types">
+          @for (t of s.byTicketType; track t.ticketTypeId) {
+            <li>
+              <div class="row">
+                <strong>{{ t.name }}</strong>
+                <span class="meta">
+                  {{ t.sold }} vendus · {{ t.reserved }} réservés · {{ t.capacity }} places
+                </span>
+              </div>
+              <div
+                class="progress"
+                role="progressbar"
+                aria-label="Remplissage {{ t.name }}"
+                aria-valuemin="0"
+                [attr.aria-valuenow]="t.sold"
+                [attr.aria-valuemax]="t.capacity"
+              >
+                <div class="sold" [style.width.%]="percentOf(t.sold, t.capacity)"></div>
+                <div class="reserved" [style.width.%]="percentOf(t.reserved, t.capacity)"></div>
+              </div>
+            </li>
+          }
+        </ul>
+        <p class="legend"><span class="dot sold"></span> Vendus <span class="dot reserved"></span> Réservés</p>
+      </section>
+
+      <section class="card">
+        <h2>Billets vendus par jour</h2>
+        @if (s.salesByDay.length === 0) {
+          <p class="meta">Aucune vente pour le moment.</p>
+        } @else {
+          <app-bar-chart
+            [labels]="dayLabels()"
+            [values]="dayTickets()"
+            datasetLabel="Billets"
+            [integerTicks]="true"
+            ariaLabel="Billets vendus par jour"
+          />
+          <p class="meta">Jours en heure UTC, selon la date de paiement.</p>
+        }
+      </section>
+
+      <section class="card">
+        <h2>Revenus par type de billet</h2>
+        @if (s.revenue === 0) {
+          <p class="meta">Aucun revenu pour le moment.</p>
+        } @else {
+          <app-bar-chart
+            [labels]="typeNames()"
+            [values]="typeRevenue()"
+            datasetLabel="Revenus"
+            [unit]="' ' + currency"
+            [horizontal]="true"
+            ariaLabel="Revenus par type de billet"
+          />
+        }
+      </section>
+
+      <section class="card">
+        <h2>Détail</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Billet</th>
+              <th>Prix</th>
+              <th>Vendus</th>
+              <th>Réservés</th>
+              <th>Remplissage</th>
+              <th>Revenus</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (t of s.byTicketType; track t.ticketTypeId) {
+              <tr>
+                <td>{{ t.name }}</td>
+                <td>{{ t.price | currency: currency : 'symbol' : '1.2-2' }}</td>
+                <td>{{ t.sold }} / {{ t.capacity }}</td>
+                <td>{{ t.reserved }}</td>
+                <td>{{ t.fillRate | percent: '1.0-1' }}</td>
+                <td>{{ t.revenue | currency: currency : 'symbol' : '1.2-2' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+  }
+</main>

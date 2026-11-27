@@ -6,6 +6,7 @@ import {
   CancelEventResultDto,
   EventDto,
   EventQuery,
+  EventStats,
   PagedResult,
   PostponeEventRequest,
   SaveEventRequest,
@@ -47,6 +48,10 @@ export class EventsApi {
 
   cancel(id: string) {
     return this.http.post<CancelEventResultDto>(`${API_URL}/events/${id}/cancel`, {});
+  }
+
+  stats(id: string) {
+    return this.http.get<EventStats>(`${API_URL}/events/${id}/stats`);
   }
 
   ticketTypes(id: string) {

@@ -133,6 +133,9 @@
 
       @if (e.status !== 'Draft') {
         <p><a [routerLink]="['/events', e.id]">Voir la page publique</a></p>
+        @if (isOwner()) {
+          <p><a [routerLink]="['/organizer/events', e.id, 'stats']">Voir les statistiques de vente</a></p>
+        }
       }
     }
   }

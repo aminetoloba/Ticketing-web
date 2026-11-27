@@ -44,6 +44,12 @@ export const routes: Routes = [
     loadComponent: () => import('./organizer/event-editor/event-editor').then((m) => m.EventEditor),
   },
   {
+    path: 'organizer/events/:id/stats',
+    canActivate: [roleGuard('Organizer', 'Admin')],
+    loadComponent: () =>
+      import('./organizer/event-stats/event-stats').then((m) => m.EventStatsPage),
+  },
+  {
     path: 'scan',
     canActivate: [roleGuard('Staff', 'Admin')],
     loadComponent: () => import('./staff/scan/scan').then((m) => m.Scan),
