@@ -61,7 +61,8 @@ export class Scan {
     
     // Un administrateur peut contrôler n'importe quel événement : il choisit dans le catalogue.
     // Un membre du staff ne voit que les événements où il est affecté.
-    const isAdmin = inject(AuthService).role() === 'Admin';
+    const role = inject(AuthService).role();
+    const isAdmin = role === 'Admin' || role === 'SuperAdmin';
     const source$ = isAdmin
       ? this.eventsApi.list({ pageSize: 100 }).pipe(map((result) => result.items))
       : this.staffApi.myEvents();

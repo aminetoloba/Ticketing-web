@@ -28,14 +28,6 @@
       </p>
     }
 
-    <label>
-      Je souhaite
-      <select formControlName="role">
-        <option value="Participant">Acheter des billets (Participant)</option>
-        <option value="Organizer">Organiser des événements (Organisateur)</option>
-      </select>
-    </label>
-
     @if (error(); as message) {
       <p class="error" role="alert">{{ message }}</p>
     }

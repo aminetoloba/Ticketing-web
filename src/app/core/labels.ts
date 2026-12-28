@@ -9,8 +9,8 @@ export const EVENT_STATUS_LABELS: Record<EventStatus, string> = {
 };
 
 export const ROLE_LABELS: Record<Role, string> = {
-  Participant: 'Participant',
-  Organizer: 'Organisateur',
+  User: 'Utilisateur',
   Staff: 'Staff',
   Admin: 'Administrateur',
+  SuperAdmin: 'Super administrateur',
 };

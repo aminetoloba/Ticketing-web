@@ -81,7 +81,8 @@ export class EventEditor {
   protected readonly isOwner = computed(() => {
     const e = this.event();
     const user = this.auth.user();
-    return !!e && !!user && (user.id === e.organizerId || user.role === 'Admin');
+      return !!e && !!user && (user.id === e.organizerId
+      || user.role === 'Admin' || user.role === 'SuperAdmin');
   });
 
   // Mêmes règles que l'API : modifiable en Brouillon ou Publié, par son organisateur

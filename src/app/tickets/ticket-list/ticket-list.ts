@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { apiErrorMessage } from '../../core/api-error';
 import { EventStatus, TicketDto, TicketStatus } from '../../core/models';
 import { TicketsApi } from '../../core/tickets-api';
@@ -16,6 +16,10 @@ import { TicketsApi } from '../../core/tickets-api';
 export class TicketList {
   private readonly api = inject(TicketsApi);
   private readonly sanitizer = inject(DomSanitizer);
+  private readonly route = inject(ActivatedRoute);
+
+  // Page ouverte depuis le lien d'une commande sans compte : le jeton remplace la connexion
+  protected readonly guest = this.guestAccess();
 
   protected readonly statusLabels: Record<TicketStatus, string> = {
     Valid: 'Valide',
@@ -49,7 +53,11 @@ export class TicketList {
       this.objectUrls.clear();
     });
 
-    this.api.mine().subscribe({
+      const request = this.guest
+      ? this.api.forOrder(this.guest.orderId, this.guest.token)
+      : this.api.mine();
+
+      request.subscribe({
       next: (tickets) => {
         this.tickets.set(tickets);
         this.loading.set(false);
@@ -80,7 +88,7 @@ export class TicketList {
     this.qrLoading.update((s) => ({ ...s, [ticket.id]: true }));
     this.qrError.update((s) => this.without(s, ticket.id));
 
-    this.api.qr(ticket.id).subscribe({
+    this.api.qr(ticket.id, this.guest ?? undefined).subscribe({
       next: (blob) => {
         const url = URL.createObjectURL(blob);
         this.objectUrls.set(ticket.id, url);
@@ -113,6 +121,12 @@ export class TicketList {
     if (url) URL.revokeObjectURL(url);
     this.objectUrls.delete(id);
     this.qr.update((s) => this.without(s, id));
+  }
+
+  private guestAccess(): { orderId: string; token: string } | null {
+    const orderId = this.route.snapshot.paramMap.get('id');
+    const token = this.route.snapshot.queryParamMap.get('token');
+    return orderId && token ? { orderId, token } : null;
   }
 
   private without<T>(record: Record<string, T>, key: string): Record<string, T> {

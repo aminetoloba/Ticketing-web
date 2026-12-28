@@ -1,12 +1,18 @@
 <main class="tickets">
-  <h1>Mes billets</h1>
+  <h1>{{ guest ? 'Vos billets' : 'Mes billets' }}</h1>
+
+  @if (guest) {
+    <p class="meta">
+      Mettez cette page en favori : c'est le seul moyen de retrouver vos billets.
+    </p>
+  }
 
   @if (loading()) {
     <p>Chargement…</p>
   } @else if (error(); as message) {
     <p class="error" role="alert">{{ message }}</p>
   } @else if (tickets().length === 0) {
-    <p>Vous n'avez pas encore de billet.</p>
+    <p>{{ guest ? 'Aucun billet pour cette commande.' : "Vous n'avez pas encore de billet." }}</p>
     <a routerLink="/events">Découvrir les événements</a>
   } @else {
     @if (usable().length > 0) {
@@ -25,7 +31,9 @@
                 <span class="status Valid">{{ statusLabels[t.status] }}</span>
                 @if (t.eventStatus === 'Postponed') {
                   <span class="status Postponed">{{ eventStatusLabels['Postponed'] }}</span>
-                  <a [routerLink]="['/orders', t.orderId]">Voir la commande</a>
+                  @if (!guest) {
+                    <a [routerLink]="['/orders', t.orderId]">Voir la commande</a>
+                  }
                 }
               </div>
             </div>

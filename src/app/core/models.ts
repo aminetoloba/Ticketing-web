@@ -33,13 +33,13 @@ export interface EventQuery {
   pageSize?: number;
 }
 
-export type Role = 'Participant' | 'Organizer' | 'Staff' | 'Admin';
+export type Role = 'User' | 'Staff' | 'Admin' | 'SuperAdmin';
 
 export interface RegisterRequest {
   fullName: string;
   email: string;
   password: string;
-  role: 'Participant' | 'Organizer';
+  role: 'User';
 }
 
 export interface LoginRequest {
@@ -89,6 +89,16 @@ export interface OrderDto {
 export interface CreateOrderRequest {
   eventId: string;
   lines: { ticketTypeId: string; quantity: number }[];
+}
+
+export interface GuestCreateOrderRequest extends CreateOrderRequest {
+  email: string;
+  phone: string;
+}
+
+export interface GuestOrderDto {
+  order: OrderDto;
+  token: string;
 }
 
 export type TicketStatus = 'Valid' | 'Used' | 'Cancelled';

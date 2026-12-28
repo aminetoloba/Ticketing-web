@@ -51,7 +51,7 @@
               </p>
             </div>
 
-            @if (onSale() && isBuyer()) {
+            @if (onSale() && (!auth.isLoggedIn() || isBuyer())) {
               <div class="qty">
                 <button type="button" (click)="change(t, -1)" [disabled]="quantity(t) === 0" aria-label="Retirer un billet">−</button>
                 <span>{{ quantity(t) }}</span>
@@ -65,12 +65,7 @@
 
     @if (!onSale()) {
       <p class="meta">Les ventes sont closes pour cet événement.</p>
-    } @else if (!auth.isLoggedIn()) {
-      <p>
-        <a routerLink="/login" [queryParams]="{ returnUrl: '/events/' + eventId }">Connectez-vous</a>
-        pour réserver vos billets.
-      </p>
-    } @else if (!isBuyer()) {
+    } @else if (auth.isLoggedIn() && !isBuyer()) {
       <p class="meta">Votre compte ne permet pas d'acheter des billets.</p>
     } @else {
       <div class="summary">
@@ -85,6 +80,42 @@
       <button type="button" class="primary" (click)="reserve()" [disabled]="totalTickets() === 0 || submitting()">
         {{ submitting() ? 'Réservation…' : 'Réserver' }}
       </button>
+
+      @if (!auth.isLoggedIn()) {
+        @if (contactOpen() && totalTickets() > 0) {
+          <form class="contact" [formGroup]="contactForm" (ngSubmit)="submitGuest()" novalidate>
+            <h3>Vos coordonnées</h3>
+            <p class="meta">Indiquez votre e-mail et votre téléphone pour continuer vers le paiement.</p>
+
+            <label>
+              E-mail
+              <input type="email" formControlName="email" autocomplete="email" inputmode="email" />
+            </label>
+            @if (contactForm.controls.email.touched && contactForm.controls.email.invalid) {
+              <p class="field-error">Saisissez une adresse e-mail valide.</p>
+            }
+
+            <label>
+              Téléphone
+              <input type="tel" formControlName="phone" autocomplete="tel" inputmode="tel" />
+            </label>
+            @if (contactForm.controls.phone.touched && contactForm.controls.phone.invalid) {
+              <p class="field-error">Saisissez un numéro de téléphone valide (8 à 20 chiffres).</p>
+            }
+
+            <button type="submit" class="primary" [disabled]="submitting()">
+              {{ submitting() ? 'Réservation…' : 'Continuer vers le paiement' }}
+            </button>
+          </form>
+        } @else {
+          <p class="meta">
+            Vous avez un compte ?
+            <a routerLink="/login" [queryParams]="{ returnUrl: '/events/' + eventId }">Connectez-vous</a>.
+            Sinon, vous indiquerez votre e-mail et votre téléphone avant le paiement.
+          </p>
+        }
+      }
+
       <p class="meta">Vos places sont réservées pendant 10 minutes, le temps de payer.</p>
     }
   }

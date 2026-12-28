@@ -30,7 +30,11 @@
     @if (o.status === 'Paid') {
       <div class="banner success">
         <strong>Paiement confirmé.</strong> Vos billets ont été émis.
-        <a routerLink="/tickets" routerLinkActive="active">Mes billets</a>
+        @if (isGuest) {
+          <a [routerLink]="['/guest/orders', o.id, 'tickets']" [queryParams]="{ token: token }">Voir mes billets</a>
+        } @else {
+          <a routerLink="/tickets" routerLinkActive="active">Mes billets</a>
+        }
       </div>
     }
 

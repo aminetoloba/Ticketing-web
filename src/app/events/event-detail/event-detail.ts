@@ -9,14 +9,15 @@ import { AuthService } from '../../core/auth-service';
 import { EventsApi } from '../../core/events-api';
 import { EventDto, Role, TicketTypeDto } from '../../core/models';
 import { OrdersApi } from '../../core/orders-api';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
 // Même limite que l'API
 const MAX_TICKETS_PER_ORDER = 10;
-const BUYER_ROLES: Role[] = ['Participant', 'Organizer'];
+const BUYER_ROLES: Role[] = ['User'];
 
 @Component({
   selector: 'app-event-detail',
-  imports: [DatePipe, CurrencyPipe, RouterLink],
+  imports: [DatePipe, CurrencyPipe, RouterLink, ReactiveFormsModule],
   templateUrl: './event-detail.html',
   styleUrl: './event-detail.scss',
 })
@@ -38,6 +39,19 @@ export class EventDetail {
   protected readonly quantities = signal<Record<string, number>>({});
   protected readonly submitting = signal(false);
   protected readonly orderError = signal<string | null>(null);
+  // Visiteur sans compte : formulaire de coordonnées affiché après « Réserver »
+  protected readonly contactOpen = signal(false);
+  protected readonly contactForm = new FormGroup({
+    email: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.email, Validators.maxLength(256)],
+    }),
+    // Mêmes règles que l'API
+    phone: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.pattern(/^\+?[0-9 ()\-.]{8,20}$/)],
+    }),
+  });
 
   protected readonly totalTickets = computed(() =>
     Object.values(this.quantities()).reduce((sum, q) => sum + q, 0),
@@ -96,29 +110,59 @@ export class EventDetail {
     this.quantities.update((q) => ({ ...q, [ticketType.id]: next }));
   }
 
-  protected reserve(): void {
-    const lines = this.ticketTypes()
-      .filter((t) => this.quantity(t) > 0)
-      .map((t) => ({ ticketTypeId: t.id, quantity: this.quantity(t) }));
+    protected reserve(): void {
+    const lines = this.selectedLines();
 
     // Le bouton est désactivé pendant l'envoi : pas de double commande au double clic
     if (lines.length === 0 || this.submitting()) return;
+
+    // Visiteur sans compte : on lui demande d'abord son e-mail et son téléphone
+    if (!this.auth.isLoggedIn()) {
+      this.contactOpen.set(true);
+      return;
+    }
 
     this.submitting.set(true);
     this.orderError.set(null);
 
     this.ordersApi.create({ eventId: this.eventId, lines }).subscribe({
       next: (order) => void this.router.navigate(['/orders', order.id]),
-      error: (error: unknown) => {
-        this.orderError.set(apiErrorMessage(error));
-        this.submitting.set(false);
-
-        // 409 : le stock a changé entre l'affichage et l'achat. On relit les places restantes.
-        if (error instanceof HttpErrorResponse && error.status === 409) {
-          this.refreshTicketTypes();
-        }
-      },
+      error: (error: unknown) => this.handleOrderError(error),
     });
+  }
+
+  protected submitGuest(): void {
+    this.contactForm.markAllAsTouched();
+    const lines = this.selectedLines();
+    if (this.contactForm.invalid || lines.length === 0 || this.submitting()) return;
+
+    this.submitting.set(true);
+    this.orderError.set(null);
+
+    const { email, phone } = this.contactForm.getRawValue();
+
+    this.ordersApi.createGuest({ eventId: this.eventId, lines, email, phone }).subscribe({
+      // Le jeton du lien donne accès à la commande et au paiement
+      next: ({ order, token }) =>
+        void this.router.navigate(['/guest/orders', order.id], { queryParams: { token } }),
+      error: (error: unknown) => this.handleOrderError(error),
+    });
+  }
+
+  private selectedLines() {
+    return this.ticketTypes()
+      .filter((t) => this.quantity(t) > 0)
+      .map((t) => ({ ticketTypeId: t.id, quantity: this.quantity(t) }));
+  }
+
+  private handleOrderError(error: unknown): void {
+    this.orderError.set(apiErrorMessage(error));
+    this.submitting.set(false);
+
+    // 409 : le stock a changé entre l'affichage et l'achat. On relit les places restantes.
+    if (error instanceof HttpErrorResponse && error.status === 409) {
+      this.refreshTicketTypes();
+    }
   }
 
   private refreshTicketTypes(): void {

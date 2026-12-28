@@ -69,3 +69,40 @@ nav {
     cursor: pointer;
   }
 }
+
+@media (max-width: 720px) {
+  .header {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: 10px 16px;
+  }
+
+  .brand {
+    order: 1;
+  }
+
+  .account {
+    order: 2;
+    margin-left: auto;
+  }
+
+  // Le menu passe sur sa propre ligne et défile horizontalement si besoin
+  nav {
+    order: 3;
+    flex-basis: 100%;
+    gap: 20px;
+    overflow-x: auto;
+    white-space: nowrap;
+    padding-bottom: 4px;
+
+    a {
+      padding: 6px 0;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .account .name {
+    display: none;
+  }
+}

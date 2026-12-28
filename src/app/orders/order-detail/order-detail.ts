@@ -21,6 +21,10 @@ export class OrderDetail {
   private readonly ordersApi = inject(OrdersApi);
   private readonly eventsApi = inject(EventsApi);
   private readonly orderId = this.route.snapshot.paramMap.get('id') ?? '';
+  protected readonly token = this.route.snapshot.queryParamMap.get('token');
+
+  // Commande passée sans compte : le jeton du lien remplace la connexion
+  protected readonly isGuest = this.token !== null;
 
   protected readonly currency = CURRENCY;
   protected readonly statusLabels: Record<OrderStatus, string> = {
@@ -71,7 +75,8 @@ export class OrderDetail {
     const order = this.order();
     const event = this.event();
 
-    if (!order || !event || order.status !== 'Paid') return null;
+    // Pas de remboursement à la demande pour une commande d'invité (pour l'instant)
+    if (this.isGuest || !order || !event || order.status !== 'Paid') return null;
     if (event.status !== 'Postponed' || !event.postponedAt || !event.refundWindowEndsAt) return null;
 
     if (Date.parse(order.createdAt) >= Date.parse(event.postponedAt)) return 'late';
@@ -92,7 +97,7 @@ export class OrderDetail {
         .subscribe(() => this.now.set(Date.now()));
 
       this.ordersApi
-        .get(this.orderId)
+        .get(this.orderId, this.token)
         .pipe(
           switchMap((order) =>
             forkJoin({
@@ -125,7 +130,7 @@ export class OrderDetail {
       this.paying.set(true);
       this.payError.set(null);
 
-      this.ordersApi.pay(order.id, this.paymentMethod()).subscribe({
+      this.ordersApi.pay(order.id, this.paymentMethod(), this.token).subscribe({
         next: (paid) => {
           this.order.set(paid);
           this.paying.set(false);
@@ -170,7 +175,7 @@ export class OrderDetail {
   }
 
   private reloadOrder(): void {
-    this.ordersApi.get(this.orderId).subscribe({
+    this.ordersApi.get(this.orderId, this.token).subscribe({
       next: (order) => this.order.set(order),
       error: () => {
         // On garde l'affichage actuel : le message d'erreur du paiement est déjà visible

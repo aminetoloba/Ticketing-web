@@ -25,7 +25,7 @@ export class Register {
       nonNullable: true,
       validators: [Validators.required, Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/)],
     }),
-    role: new FormControl<'Participant' | 'Organizer'>('Participant', { nonNullable: true }),
+    role: new FormControl<'User'>('User', { nonNullable: true }),
   });
 
   protected readonly submitting = signal(false);

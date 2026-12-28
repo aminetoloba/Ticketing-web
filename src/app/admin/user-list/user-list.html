@@ -43,16 +43,18 @@
               <td>{{ u.fullName }}</td>
               <td>{{ u.email }}</td>
               <td>
-                @if (u.id === auth.user()?.id) {
+                @if (!canChangeRole(u)) {
                   <span class="chip">{{ labels[u.role] }}</span>
-                  <span class="meta">(vous)</span>
+                  @if (u.id === auth.user()?.id) {
+                    <span class="meta">(vous)</span>
+                  }
                 } @else {
                   <select
                     [disabled]="changingId() !== null"
                     (change)="changeRole(u, $event)"
                     [attr.aria-label]="'Rôle de ' + u.fullName"
                   >
-                    @for (r of roles; track r) {
+                    @for (r of assignableRoles(); track r) {
                       <option [value]="r" [selected]="r === u.role">{{ labels[r] }}</option>
                     }
                   </select>

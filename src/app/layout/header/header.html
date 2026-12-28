@@ -4,17 +4,17 @@
   <nav>
     <a routerLink="/events" routerLinkActive="active">Événements</a>
     @if (auth.user(); as user) {
-      @if (user.role === 'Participant' || user.role === 'Organizer') {
+      @if (user.role === 'User') {
         <a routerLink="/orders" routerLinkActive="active">Mes commandes</a>
         <a routerLink="/tickets" routerLinkActive="active">Mes billets</a>
       }
-      @if (user.role === 'Organizer' || user.role === 'Admin') {
-        <a routerLink="/organizer" routerLinkActive="active">Espace organisateur</a>
+      @if (user.role === 'User' || user.role === 'Admin' || user.role === 'SuperAdmin') {
+        <a routerLink="/organizer" routerLinkActive="active">Mes événements</a>
       }
-      @if (user.role === 'Staff' || user.role === 'Admin') {
+      @if (user.role === 'Staff' || user.role === 'Admin' || user.role === 'SuperAdmin') {
         <a routerLink="/scan" routerLinkActive="active">Contrôle des billets</a>
       }
-      @if (user.role === 'Admin') {
+      @if (user.role === 'Admin' || user.role === 'SuperAdmin') {
         <a routerLink="/admin/users" routerLinkActive="active">Administration</a>
       }
     }
