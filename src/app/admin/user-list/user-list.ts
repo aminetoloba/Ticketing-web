@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Subject, catchError, debounceTime, merge, of, switchMap, tap } from 'rxjs';
@@ -9,7 +9,7 @@ import { PagedResult, Role, UserDto } from '../../core/models';
 import { UsersApi } from '../../core/users-api';
 
 const PAGE_SIZE = 20;
-const ROLES: Role[] = ['Participant', 'Organizer', 'Staff', 'Admin'];
+const ROLES: Role[] = ['User', 'Staff', 'Admin', 'SuperAdmin'];
 
 @Component({
   selector: 'app-user-list',
@@ -24,6 +24,10 @@ export class UserList {
 
   protected readonly auth = inject(AuthService);
   protected readonly roles = ROLES;
+  protected readonly isSuperAdmin = computed(() => this.auth.role() === 'SuperAdmin');
+  protected readonly assignableRoles = computed<Role[]>(() =>
+    this.isSuperAdmin() ? ['User', 'Staff', 'Admin'] : ['User', 'Staff'],
+  );
   protected readonly labels = ROLE_LABELS;
 
   protected readonly search = new FormControl('', { nonNullable: true });
@@ -36,6 +40,11 @@ export class UserList {
   protected readonly changingId = signal<string | null>(null);
   protected readonly changeError = signal<string | null>(null);
   protected readonly notice = signal<string | null>(null);
+
+  protected canChangeRole(user: UserDto): boolean {
+    if (user.id === this.auth.user()?.id || user.role === 'SuperAdmin') return false;
+    return user.role !== 'Admin' || this.isSuperAdmin();
+  }
 
   constructor() {
     // switchMap annule la requête précédente si une nouvelle arrive avant sa réponse

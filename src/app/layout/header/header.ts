@@ -13,10 +13,10 @@ export class Header {
   protected readonly auth = inject(AuthService);
 
   protected readonly roleLabels: Record<Role, string> = {
-    Participant: 'Participant',
-    Organizer: 'Organisateur',
+    User: 'Utilisateur',
     Staff: 'Staff',
     Admin: 'Administrateur',
+    SuperAdmin: 'Super administrateur',
   };
 
   protected logout(): void {

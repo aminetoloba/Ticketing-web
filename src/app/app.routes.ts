@@ -23,40 +23,48 @@ export const routes: Routes = [
     loadComponent: () => import('./orders/order-detail/order-detail').then((m) => m.OrderDetail),
   },
   {
+    path: 'guest/orders/:id',
+    loadComponent: () => import('./orders/order-detail/order-detail').then((m) => m.OrderDetail),
+  },
+  {
+    path: 'guest/orders/:id/tickets',
+    loadComponent: () => import('./tickets/ticket-list/ticket-list').then((m) => m.TicketList),
+  },
+  {
     path: 'tickets',
-    canActivate: [roleGuard('Participant', 'Organizer')],
+    canActivate: [roleGuard('User', 'Admin', 'SuperAdmin')],
     loadComponent: () => import('./tickets/ticket-list/ticket-list').then((m) => m.TicketList),
   },
   {
     path: 'organizer',
-    canActivate: [roleGuard('Organizer', 'Admin')],
+    canActivate: [roleGuard('User', 'Admin', 'SuperAdmin')],
     loadComponent: () =>
       import('./organizer/organizer-events/organizer-events').then((m) => m.OrganizerEvents),
   },
   {
     path: 'organizer/events/new',
-    canActivate: [roleGuard('Organizer', 'Admin')],
+    canActivate: [roleGuard('User', 'Admin', 'SuperAdmin')],
     loadComponent: () => import('./organizer/event-editor/event-editor').then((m) => m.EventEditor),
   },
   {
     path: 'organizer/events/:id',
-    canActivate: [roleGuard('Organizer', 'Admin')],
+    canActivate: [roleGuard('User', 'Admin', 'SuperAdmin')],
     loadComponent: () => import('./organizer/event-editor/event-editor').then((m) => m.EventEditor),
   },
   {
     path: 'organizer/events/:id/stats',
-    canActivate: [roleGuard('Organizer', 'Admin')],
+    canActivate: [roleGuard('User', 'Admin', 'SuperAdmin')],
     loadComponent: () =>
       import('./organizer/event-stats/event-stats').then((m) => m.EventStatsPage),
   },
   {
     path: 'scan',
-    canActivate: [roleGuard('Staff', 'Admin')],
+    canActivate: [roleGuard('Staff', 'Admin', 'SuperAdmin')],
     loadComponent: () => import('./staff/scan/scan').then((m) => m.Scan),
   },
   {
     path: 'admin/users',
-    canActivate: [roleGuard('Admin')],
+    canActivate: [roleGuard('Admin', 'SuperAdmin')],
     loadComponent: () => import('./admin/user-list/user-list').then((m) => m.UserList),
   },
   {
