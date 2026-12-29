@@ -31,9 +31,12 @@
       <div class="banner success">
         <strong>Paiement confirmé.</strong> Vos billets ont été émis.
         @if (isGuest) {
+          <p>
+            Nous vous envoyons aussi leur lien par e-mail. Conservez ce message pour les retrouver à l'entrée.
+          </p>
           <a [routerLink]="['/guest/orders', o.id, 'tickets']" [queryParams]="{ token: token }">Voir mes billets</a>
         } @else {
-          <a routerLink="/tickets" routerLinkActive="active">Mes billets</a>
+          <a routerLink="/tickets">Mes billets</a>
         }
       </div>
     }

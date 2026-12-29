@@ -2,10 +2,12 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { apiErrorMessage } from '../../core/api-error';
 import { EventStatus, TicketDto, TicketStatus } from '../../core/models';
 import { TicketsApi } from '../../core/tickets-api';
+import { AuthService } from '../../core/auth-service';
+import { OrdersApi } from '../../core/orders-api';
 
 @Component({
   selector: 'app-ticket-list',
@@ -17,6 +19,9 @@ export class TicketList {
   private readonly api = inject(TicketsApi);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly ordersApi = inject(OrdersApi);
+  protected readonly auth = inject(AuthService);
 
   // Page ouverte depuis le lien d'une commande sans compte : le jeton remplace la connexion
   protected readonly guest = this.guestAccess();
@@ -35,6 +40,8 @@ export class TicketList {
   protected readonly tickets = signal<TicketDto[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
+  protected readonly claiming = signal(false);
+  protected readonly claimError = signal<string | null>(null);
 
   // QR affichés, par identifiant de billet
   protected readonly qr = signal<Record<string, SafeUrl>>({});
@@ -121,6 +128,28 @@ export class TicketList {
     if (url) URL.revokeObjectURL(url);
     this.objectUrls.delete(id);
     this.qr.update((s) => this.without(s, id));
+  }
+
+  protected claim(): void {
+    if (!this.guest || this.claiming()) return;
+
+    this.claiming.set(true);
+    this.claimError.set(null);
+
+    this.ordersApi.claim(this.guest.orderId, this.guest.token).subscribe({
+      next: () => void this.router.navigate(['/tickets']),
+      error: (error: unknown) => {
+        this.claimError.set(apiErrorMessage(error));
+        this.claiming.set(false);
+      },
+    });
+  }
+
+  // Après connexion, l'utilisateur revient sur cette page pour rattacher la commande
+  protected loginReturnUrl(): string {
+    return this.guest
+      ? `/guest/orders/${this.guest.orderId}/tickets?token=${this.guest.token}`
+      : '/tickets';
   }
 
   private guestAccess(): { orderId: string; token: string } | null {

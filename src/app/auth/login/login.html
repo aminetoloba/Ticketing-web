@@ -27,5 +27,8 @@
     </button>
   </form>
 
-  <p class="alt">Pas encore de compte ? <a routerLink="/register">Créer un compte</a></p>
+  <p class="alt">
+    Pas encore de compte?
+    <a routerLink="/register" [queryParams]="{ returnUrl: returnUrl() }">Créer un compte</a>
+  </p>
 </main>

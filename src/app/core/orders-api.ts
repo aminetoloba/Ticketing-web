@@ -36,4 +36,9 @@ export class OrdersApi {
   requestRefund(id: string) {
     return this.http.post<OrderDto>(`${API_URL}/orders/${id}/refund-request`, {});
   }
+
+  // Rattache une commande d'invité au compte connecté
+  claim(id: string, token: string) {
+    return this.http.post<OrderDto>(`${API_URL}/orders/${id}/claim`, null, { params: { token } });
+  }
 }
