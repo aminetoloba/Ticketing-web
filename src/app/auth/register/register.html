@@ -37,5 +37,8 @@
     </button>
   </form>
 
-  <p class="alt">Déjà inscrit ? <a routerLink="/login">Se connecter</a></p>
+  <p class="alt">
+    Déjà inscrit ?
+    <a routerLink="/login" [queryParams]="{ returnUrl: returnUrl() }">Se connecter</a>
+  </p>
 </main>

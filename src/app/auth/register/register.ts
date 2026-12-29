@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { apiErrorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth-service';
 
@@ -13,6 +13,7 @@ import { AuthService } from '../../core/auth-service';
 export class Register {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly form = new FormGroup({
     fullName: new FormControl('', {
@@ -41,11 +42,18 @@ export class Register {
     this.error.set(null);
 
     this.auth.register(this.form.getRawValue()).subscribe({
-      next: () => void this.router.navigateByUrl('/events'),
+      next: () => void this.router.navigateByUrl(this.returnUrl()),
       error: (error: unknown) => {
         this.error.set(apiErrorMessage(error));
         this.submitting.set(false);
       },
     });
+  }
+
+  // On n'accepte qu'une adresse interne : sinon un lien piégé pourrait
+  // renvoyer l'utilisateur vers un autre site après son inscription
+  protected returnUrl(): string {
+    const url = this.route.snapshot.queryParamMap.get('returnUrl');
+    return url && url.startsWith('/') && !url.startsWith('//') ? url : '/events';
   }
 }

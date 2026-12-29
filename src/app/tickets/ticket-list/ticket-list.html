@@ -5,6 +5,22 @@
     <p class="meta">
       Mettez cette page en favori : c'est le seul moyen de retrouver vos billets.
     </p>
+
+    @if (!auth.isLoggedIn()) {
+      <p class="meta">
+        Vous avez un compte ?
+        <a routerLink="/login" [queryParams]="{ returnUrl: loginReturnUrl() }">Connectez-vous</a>
+        pour ajouter ces billets à « Mes billets ». Pas de compte ?
+        <a routerLink="/register" [queryParams]="{ returnUrl: loginReturnUrl() }">Créez-en un</a>.
+      </p>
+    } @else if (auth.role() === 'User') {
+      @if (claimError(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+      <button type="button" (click)="claim()" [disabled]="claiming()">
+        {{ claiming() ? 'Ajout…' : 'Ajouter ces billets à mon compte' }}
+      </button>
+    }
   }
 
   @if (loading()) {

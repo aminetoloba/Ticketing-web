@@ -43,7 +43,8 @@ export class Login {
 
   // On n'accepte qu'une adresse interne : sinon un lien piégé pourrait
   // renvoyer l'utilisateur vers un autre site après sa connexion
-  private returnUrl(): string {
+  
+  protected returnUrl(): string {
     const url = this.route.snapshot.queryParamMap.get('returnUrl');
     return url && url.startsWith('/') && !url.startsWith('//') ? url : '/events';
   }
