@@ -28,3 +28,14 @@
   align-items: center;
   gap: 12px;
 }
+
+@media (max-width: 600px) {
+  .row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .right {
+    flex-wrap: wrap;
+  }
+}

@@ -151,3 +151,56 @@ table {
     cursor: default;
   }
 }
+
+@media (max-width: 600px) {
+  .order {
+    padding: 16px;
+  }
+
+  .banner.countdown {
+    gap: 12px;
+  }
+
+  thead {
+    display: none;
+  }
+
+  table,
+  tbody,
+  tfoot {
+    display: block;
+  }
+
+  table tr {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 12px;
+    border-bottom: 1px solid #e1e5ec;
+  }
+
+  table td {
+    padding: 0;
+    border: 0;
+  }
+
+  tbody td:first-child {
+    flex-basis: 100%;
+    font-weight: 600;
+  }
+
+  // Affiche « 2 × prix » à gauche et le sous-total à droite
+  tbody td:nth-child(2)::after {
+    content: ' ×';
+  }
+
+  tbody td:nth-child(3) {
+    margin-right: auto;
+  }
+
+  .payment .primary,
+  .payment .danger-btn {
+    width: 100%;
+  }
+}

@@ -49,3 +49,46 @@ table {
   gap: 16px;
   margin-top: 24px;
 }
+
+@media (max-width: 600px) {
+  thead {
+    display: none;
+  }
+
+  table,
+  tbody,
+  tr {
+    display: block;
+  }
+
+  tr {
+    padding: 12px;
+    border-bottom: 1px solid #e1e5ec;
+  }
+
+  table td {
+    display: block;
+    padding: 4px 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  td:first-child {
+    font-weight: 600;
+  }
+
+  // 16px évite le zoom automatique sur iPhone
+  .filters input,
+  .filters select,
+  table select {
+    font-size: 16px;
+  }
+
+  table select {
+    width: 100%;
+  }
+
+  .pagination {
+    flex-wrap: wrap;
+  }
+}

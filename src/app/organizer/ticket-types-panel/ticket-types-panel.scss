@@ -20,3 +20,15 @@ h3 {
   grid-template-columns: 2fr 1fr 1fr;
   gap: 12px;
 }
+
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  th,
+  td {
+    padding: 8px 4px;
+    overflow-wrap: anywhere;
+  }
+}

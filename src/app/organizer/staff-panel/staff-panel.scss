@@ -20,3 +20,16 @@
 .add {
   margin-top: 16px;
 }
+
+@media (max-width: 600px) {
+  .members li {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  // Les longs e-mails ne débordent pas
+  .members li > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

@@ -118,30 +118,32 @@
 
       <section class="card">
         <h2>Détail</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Billet</th>
-              <th>Prix</th>
-              <th>Vendus</th>
-              <th>Réservés</th>
-              <th>Remplissage</th>
-              <th>Revenus</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (t of s.byTicketType; track t.ticketTypeId) {
+        <div class="table-scroll">
+          <table>
+            <thead>
               <tr>
-                <td>{{ t.name }}</td>
-                <td>{{ t.price | currency: currency : 'symbol' : '1.2-2' }}</td>
-                <td>{{ t.sold }} / {{ t.capacity }}</td>
-                <td>{{ t.reserved }}</td>
-                <td>{{ t.fillRate | percent: '1.0-1' }}</td>
-                <td>{{ t.revenue | currency: currency : 'symbol' : '1.2-2' }}</td>
+                <th>Billet</th>
+                <th>Prix</th>
+                <th>Vendus</th>
+                <th>Réservés</th>
+                <th>Remplissage</th>
+                <th>Revenus</th>
               </tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              @for (t of s.byTicketType; track t.ticketTypeId) {
+                <tr>
+                  <td>{{ t.name }}</td>
+                  <td>{{ t.price | currency: currency : 'symbol' : '1.2-2' }}</td>
+                  <td>{{ t.sold }} / {{ t.capacity }}</td>
+                  <td>{{ t.reserved }}</td>
+                  <td>{{ t.fillRate | percent: '1.0-1' }}</td>
+                  <td>{{ t.revenue | currency: currency : 'symbol' : '1.2-2' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </section>
     }
   }
