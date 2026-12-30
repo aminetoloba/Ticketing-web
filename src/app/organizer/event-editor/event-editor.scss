@@ -20,3 +20,9 @@
     color: #1f5b2d;
   }
 }
+
+@media (max-width: 600px) {
+  .two {
+    grid-template-columns: 1fr;
+  }
+}

@@ -17,3 +17,9 @@ ul {
 code {
   word-break: break-all;
 }
+
+@media (max-width: 600px) {
+  .two {
+    grid-template-columns: 1fr;
+  }
+}

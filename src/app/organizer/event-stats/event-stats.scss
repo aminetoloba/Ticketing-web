@@ -103,3 +103,16 @@ table {
     text-align: left;
   }
 }
+
+.table-scroll {
+  overflow-x: auto;
+
+  th,
+  td {
+    white-space: nowrap;
+  }
+}
+
+.types .row {
+  flex-wrap: wrap;
+}
