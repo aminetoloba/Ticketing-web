@@ -6,7 +6,8 @@ import { AuthService } from './auth-service';
 
 // Ces appels n'ont pas besoin du token, et un 401 y a un autre sens
 // (mauvais mot de passe, refresh token refusé) : on ne les intercepte pas
-const AUTH_PATHS = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout'];
+const AUTH_PATHS = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout',
+  '/auth/confirm-email', '/auth/resend-confirmation'];
 
 const withToken = (req: HttpRequest<unknown>, token: string | null) =>
   token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;

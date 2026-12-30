@@ -1,41 +1,79 @@
 <main class="auth">
   <h1>Créer un compte</h1>
 
-  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-    <label>
-      Nom complet
-      <input type="text" formControlName="fullName" autocomplete="name" />
-    </label>
-    @if (form.controls.fullName.touched && form.controls.fullName.invalid) {
-      <p class="field-error">Le nom est obligatoire (100 caractères au plus).</p>
-    }
+  @if (sentTo(); as address) {
+    <p role="status">
+      Un lien de confirmation vient d'être envoyé à <strong>{{ address }}</strong>.
+      Ouvrez-le, puis connectez-vous.
+    </p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label>
+        Nom complet
+        <input type="text" formControlName="fullName" autocomplete="name" />
+      </label>
+      @if (form.controls.fullName.touched && form.controls.fullName.invalid) {
+        <p class="field-error">Le nom est obligatoire (100 caractères au plus).</p>
+      }
 
-    <label>
-      Email
-      <input type="email" formControlName="email" autocomplete="email" />
-    </label>
-    @if (form.controls.email.touched && form.controls.email.invalid) {
-      <p class="field-error">Saisissez une adresse email valide.</p>
-    }
+      <label>
+        Email
+        <input type="email" formControlName="email" autocomplete="email" />
+      </label>
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <p class="field-error">Saisissez une adresse email valide.</p>
+      }
 
-    <label>
-      Mot de passe
-      <input type="password" formControlName="password" autocomplete="new-password" />
-    </label>
-    @if (form.controls.password.touched && form.controls.password.invalid) {
-      <p class="field-error">
-        8 caractères minimum, avec une majuscule, une minuscule et un chiffre.
-      </p>
-    }
+      <div class="field">
+        <label for="password">Mot de passe</label>
+        <div class="password-field">
+          <input id="password" [type]="showPassword() ? 'text' : 'password'"
+                formControlName="password" autocomplete="new-password" />
+          <button type="button" class="eye" (click)="showPassword.set(!showPassword())"
+                  [attr.aria-label]="showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" />
+              <circle cx="12" cy="12" r="3" />
+              @if (showPassword()) {
+                <path d="M3 3l18 18" />
+              }
+            </svg>
+          </button>
+        </div>
+      </div>
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <p class="field-error">
+          8 caractères minimum, avec une majuscule, une minuscule et un chiffre.
+        </p>
+      }
+      <div class="field">
+        <label for="confirmPassword">Confirmer le mot de passe</label>
+        <div class="password-field">
+          <input id="confirmPassword" [type]="showConfirm() ? 'text' : 'password'"
+                formControlName="confirmPassword" autocomplete="new-password" />
+          <button type="button" class="eye" (click)="showConfirm.set(!showConfirm())"
+                  [attr.aria-label]="showConfirm() ? 'Masquer la confirmation' : 'Afficher la confirmation'">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" />
+              <circle cx="12" cy="12" r="3" />
+              @if (showConfirm()) { <path d="M3 3l18 18" /> }
+            </svg>
+          </button>
+        </div>
+      </div>
+      @if (form.controls.confirmPassword.touched && form.hasError('passwordMismatch')) {
+        <p class="field-error">Les deux mots de passe ne correspondent pas.</p>
+      }
 
-    @if (error(); as message) {
-      <p class="error" role="alert">{{ message }}</p>
-    }
+      @if (error(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
 
-    <button type="submit" [disabled]="submitting()">
-      {{ submitting() ? 'Création…' : 'Créer mon compte' }}
-    </button>
-  </form>
+      <button type="submit" [disabled]="submitting()">
+        {{ submitting() ? 'Création…' : 'Créer mon compte' }}
+      </button>
+    </form>
+  }
 
   <p class="alt">
     Déjà inscrit ?

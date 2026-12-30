@@ -75,5 +75,9 @@ export const routes: Routes = [
     path: 'register',
     loadComponent: () => import('./auth/register/register').then((m) => m.Register),
   },
+  {
+    path: 'confirm-email',
+    loadComponent: () => import('./auth/confirm-email/confirm-email').then((m) => m.ConfirmEmail),
+  },
   { path: '**', redirectTo: 'events' },
 ];

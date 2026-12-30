@@ -1,8 +1,14 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { apiErrorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth-service';
+
+function passwordsMatch(group: AbstractControl): ValidationErrors | null {
+  return group.get('password')?.value === group.get('confirmPassword')?.value
+    ? null
+    : { passwordMismatch: true };
+}
 
 @Component({
   selector: 'app-register',
@@ -12,9 +18,9 @@ import { AuthService } from '../../core/auth-service';
 })
 export class Register {
   private readonly auth = inject(AuthService);
-  private readonly router = inject(Router);
+  //private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-
+  protected readonly sentTo = signal<string | null>(null);
   protected readonly form = new FormGroup({
     fullName: new FormControl('', {
       nonNullable: true,
@@ -26,9 +32,12 @@ export class Register {
       nonNullable: true,
       validators: [Validators.required, Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/)],
     }),
+    confirmPassword: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     role: new FormControl<'User'>('User', { nonNullable: true }),
-  });
+  }, { validators: passwordsMatch });
 
+  protected readonly showPassword = signal(false);
+  protected readonly showConfirm = signal(false);
   protected readonly submitting = signal(false);
   protected readonly error = signal<string | null>(null);
 
@@ -41,8 +50,10 @@ export class Register {
     this.submitting.set(true);
     this.error.set(null);
 
-    this.auth.register(this.form.getRawValue()).subscribe({
-      next: () => void this.router.navigateByUrl(this.returnUrl()),
+    const { confirmPassword, ...request } = this.form.getRawValue();
+
+    this.auth.register(request).subscribe({
+      next: () => this.sentTo.set(request.email),
       error: (error: unknown) => {
         this.error.set(apiErrorMessage(error));
         this.submitting.set(false);
