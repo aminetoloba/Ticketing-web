@@ -34,10 +34,16 @@ export class AuthService {
     return this.session()?.refreshToken ?? null;
   }
 
-  register(request: RegisterRequest): Observable<Session> {
-    return this.http
-      .post<AuthResponse>(`${API_URL}/auth/register`, request)
-      .pipe(map((response) => this.store(response)));
+  register(request: RegisterRequest): Observable<void> {
+    return this.http.post<void>(`${API_URL}/auth/register`, request);
+  }
+
+  confirmEmail(userId: string, token: string): Observable<void> {
+    return this.http.post<void>(`${API_URL}/auth/confirm-email`, { userId, token });
+  }
+
+  resendConfirmation(email: string): Observable<void> {
+    return this.http.post<void>(`${API_URL}/auth/resend-confirmation`, { email });
   }
 
   login(request: LoginRequest): Observable<Session> {

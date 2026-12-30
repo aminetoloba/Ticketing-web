@@ -10,10 +10,21 @@
       <p class="field-error">Saisissez une adresse email valide.</p>
     }
 
-    <label>
-      Mot de passe
-      <input type="password" formControlName="password" autocomplete="current-password" />
-    </label>
+    <div class="field">
+      <label for="password">Mot de passe</label>
+      <div class="password-field">
+        <input id="password" [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password" autocomplete="current-password" />
+        <button type="button" class="eye" (click)="showPassword.set(!showPassword())"
+                [attr.aria-label]="showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" />
+            <circle cx="12" cy="12" r="3" />
+            @if (showPassword()) { <path d="M3 3l18 18" /> }
+          </svg>
+        </button>
+      </div>
+    </div>
     @if (form.controls.password.touched && form.controls.password.invalid) {
       <p class="field-error">Le mot de passe est obligatoire.</p>
     }
@@ -22,13 +33,20 @@
       <p class="error" role="alert">{{ message }}</p>
     }
 
+    @if (error()?.startsWith('Confirmez')) {
+      <button type="button" (click)="resend()">Renvoyer le lien de confirmation</button>
+    }
+    @if (info(); as message) {
+      <p role="status">{{ message }}</p>
+    }
+
     <button type="submit" [disabled]="submitting()">
       {{ submitting() ? 'Connexion…' : 'Se connecter' }}
     </button>
   </form>
 
   <p class="alt">
-    Pas encore de compte?
+    Pas encore de compte ?
     <a routerLink="/register" [queryParams]="{ returnUrl: returnUrl() }">Créer un compte</a>
   </p>
 </main>

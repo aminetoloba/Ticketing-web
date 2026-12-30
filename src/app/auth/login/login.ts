@@ -15,14 +15,25 @@ export class Login {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
+  protected readonly info = signal<string | null>(null);
   protected readonly form = new FormGroup({
     email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
     password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
   });
 
+  protected readonly showPassword = signal(false);
   protected readonly submitting = signal(false);
   protected readonly error = signal<string | null>(null);
 
+  protected resend(): void {
+    this.auth.resendConfirmation(this.form.controls.email.value).subscribe({
+      next: () => {
+        this.error.set(null);
+        this.info.set('Si ce compte attend une confirmation, un nouveau lien a été envoyé.');
+      },
+      error: (error: unknown) => this.error.set(apiErrorMessage(error)),
+    });
+  }
   protected submit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -37,6 +48,7 @@ export class Login {
       error: (error: unknown) => {
         this.error.set(apiErrorMessage(error));
         this.submitting.set(false);
+        this.info.set(null);
       },
     });
   }
