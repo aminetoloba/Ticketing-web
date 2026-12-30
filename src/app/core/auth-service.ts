@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable, catchError, finalize, map, of, shareReplay, throwError } from 'rxjs';
+import { Observable, catchError, finalize, map, of, tap, shareReplay, throwError } from 'rxjs';
 import { API_URL } from './api-config';
 import { AuthResponse, LoginRequest, RegisterRequest, Role } from './models';
 
@@ -44,6 +44,18 @@ export class AuthService {
 
   resendConfirmation(email: string): Observable<void> {
     return this.http.post<void>(`${API_URL}/auth/resend-confirmation`, { email });
+  }
+
+  forgotPassword(email: string): Observable<void> {
+    return this.http.post<void>(`${API_URL}/auth/forgot-password`, { email });
+  }
+
+  resetPassword(userId: string, token: string, newPassword: string): Observable<void> {
+    return this.http
+      .post<void>(`${API_URL}/auth/reset-password`, { userId, token, newPassword })
+      .pipe(tap(() => {
+        if (this.user()?.id === userId) this.clear();
+      }));
   }
 
   login(request: LoginRequest): Observable<Session> {

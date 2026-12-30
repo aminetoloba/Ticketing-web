@@ -40,6 +40,9 @@
       <p role="status">{{ message }}</p>
     }
 
+    <a class="forgot" routerLink="/forgot-password"
+      [queryParams]="{ email: form.controls.email.value || null }">Mot de passe oublié ?</a>
+
     <button type="submit" [disabled]="submitting()">
       {{ submitting() ? 'Connexion…' : 'Se connecter' }}
     </button>
